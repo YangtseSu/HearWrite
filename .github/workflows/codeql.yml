@@ -1,11 +1,21 @@
 # SPDX-FileCopyrightText: 2026 Yangtse Su
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-# CodeQL static analysis — Kotlin/Java. Runs on pushes to main, pull requests,
-# and a weekly schedule; finds security vulnerabilities in the app code (the
-# repo has no backend, so scanning covers the Android module).
+# CodeQL static analysis — Kotlin/Java. Finds security vulnerabilities in the
+# app code (the repo has no backend, so scanning covers the Android module).
 #
-# Paused 2026-09-10 → 2026-09-29 (b91d6f4 … the commit that re-enabled it):
+# Paused 2026-12-08: the repo tracks latest-stable Kotlin (no-pin policy,
+# AGENTS.md) and Kotlin 2.5.0 is past the extractor. The newest stable bundle
+# at the time (codeql-bundle-v2.27.6, 2026-11-24) rejected it with
+#   KotlinVersionTooRecentError: Kotlin version 2.5.0 is too recent.
+#   CodeQL currently supports versions below 2.4.30
+# Verified on Renovate PR #37 (run 47005619742): the build, unit tests, and
+# instrumented tests pass; only `Analyze (java-kotlin)` fails. The workflow
+# runs on manual dispatch only until the extractor catches up. Evidence and
+# the re-enable checklist: issue #39.
+#
+# Previously paused 2026-09-10 → 2026-09-29 (b91d6f4 … the commit that
+# re-enabled it):
 # CodeQL's Kotlin extractor rejected the then-current Kotlin with
 #   KotlinVersionTooRecentError: CodeQL currently supports versions below 2.4.20
 # and the repo tracks latest-stable Kotlin (no-pin policy, AGENTS.md), so
@@ -17,9 +27,9 @@
 # (same commit, same workflow body, only the bundle differed: stable 2.27.0
 # failed, the nightly passed) is recorded in issue #7.
 #
-# If Kotlin ever advances past the extractor again, pause this workflow the same
-# way (`if: false` + `workflow_dispatch`) rather than pinning Kotlin back.
-# Tracking issue: https://github.com/YangtseSu/HearWrite/issues/7
+# The rule stays: pause this workflow (`if: false` + `workflow_dispatch`) when
+# Kotlin outruns the extractor rather than pinning Kotlin back. Tracking
+# issue: https://github.com/YangtseSu/HearWrite/issues/39
 #
 # Two step details are load-bearing, both settled while the workflow was paused:
 #   - `packages: platform-tools` on the SDK step — the standalone `tools`
@@ -36,16 +46,12 @@
 name: "CodeQL"
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  schedule:
-    - cron: "21 4 * * 1" # weekly: Monday 04:21 UTC
+  workflow_dispatch: # manual run only; paused — see the header comment
 
 jobs:
   analyze:
     name: Analyze
+    if: false # paused — see the header comment and issue #39
     # Same base image as CI (build.yml pins 26.04: the archive's `reuse`).
     runs-on: ubuntu-26.04
     permissions:
