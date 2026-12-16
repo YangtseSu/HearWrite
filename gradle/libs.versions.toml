@@ -7,7 +7,7 @@
 agp = "9.5.3"
 kotlin = "2.5.0"            # applied via the Compose compiler plugin (AGP 9 built-in Kotlin; kotlin-android is forbidden)
 composeBom = "2026.12.00"
-coreKtx = "1.19.1"
+coreKtx = "1.20.0"
 activityCompose = "1.13.0"
 lifecycle = "2.11.1"
 navigationCompose = "2.10.2"
